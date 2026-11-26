@@ -7,7 +7,9 @@ import android.os.UserManager
 import com.v2ray.ang.AppConfig
 import com.v2ray.ang.core.LauncherManager
 import com.v2ray.ang.handler.MmkvManager
+import com.v2ray.ang.handler.SettingsManager
 import com.v2ray.ang.handler.SubscriptionUpdater
+import com.v2ray.ang.service.TailscaleService
 import com.v2ray.ang.util.LogUtil
 
 class BootReceiver : BroadcastReceiver() {
@@ -53,6 +55,15 @@ class BootReceiver : BroadcastReceiver() {
         if (MmkvManager.getSelectServer().isNullOrEmpty()) {
             LogUtil.w(AppConfig.TAG, "BootReceiver: No server selected")
             return
+        }
+
+        if (SettingsManager.isTailscaleEnabled()) {
+            try {
+                LogUtil.i(AppConfig.TAG, "BootReceiver: Starting Tailscale bridge")
+                TailscaleService.start(context)
+            } catch (e: Exception) {
+                LogUtil.w(AppConfig.TAG, "BootReceiver: Failed to start Tailscale bridge: ${e.message}")
+            }
         }
 
         LogUtil.i(AppConfig.TAG, "BootReceiver: Starting V2Ray service")

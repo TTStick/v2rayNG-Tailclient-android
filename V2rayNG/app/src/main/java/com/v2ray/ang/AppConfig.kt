@@ -88,6 +88,24 @@ object AppConfig {
     const val PREF_USE_HEV_TUNNEL = "pref_use_hev_tunnel_v2"
     const val PREF_HEV_TUNNEL_LOGLEVEL = "pref_hev_tunnel_loglevel"
     const val PREF_HEV_TUNNEL_RW_TIMEOUT = "pref_hev_tunnel_rw_timeout_v2"
+
+    /** Tailscale integration (userspace tsnet bridge, no second VpnService). */
+    const val PREF_TAILSCALE_ENABLED = "pref_tailscale_enabled"
+    const val PREF_TAILSCALE_HOSTNAME = "pref_tailscale_hostname"
+    const val PREF_TAILSCALE_AUTH_KEY = "pref_tailscale_auth_key"
+    const val PREF_TAILSCALE_SOCKS_PORT = "pref_tailscale_socks_port"
+    const val PREF_TAILSCALE_DNS_PORT = "pref_tailscale_dns_port"
+    const val PREF_TAILSCALE_EXIT_NODE = "pref_tailscale_exit_node"
+    const val PREF_TAILSCALE_ACCEPT_ROUTES = "pref_tailscale_accept_routes"
+    const val PREF_TAILSCALE_ROUTE_ALL = "pref_tailscale_route_all"
+    const val PREF_TAILSCALE_DOMAINS = "pref_tailscale_domains"
+    const val PREF_TAILSCALE_CONTROL_URL = "pref_tailscale_control_url"
+    const val TAILSCALE_SOCKS_PORT_DEFAULT = 11808
+    const val TAILSCALE_DNS_PORT_DEFAULT = 15353
+    const val TAILSCALE_ROUTE = "100.64.0.0"
+    const val TAILSCALE_ROUTE_PREFIX = 10
+    const val TAILSCALE_IPV6_ROUTE = "fd7a:115c:a1e0::"
+    const val TAILSCALE_IPV6_ROUTE_PREFIX = 48
     const val PREF_UPDATE_SUBSCRIPTION = "pref_update_subscription"
     const val PREF_AUTO_TEST_AFTER_UPDATE_SUBSCRIPTION = "pref_auto_test_after_update_subscription"
     const val PREF_AUTO_REMOVE_INVALID_AFTER_TEST = "pref_auto_remove_invalid_after_test"
@@ -124,6 +142,7 @@ object AppConfig {
     const val TAG_DOMESTIC_DNS = "domestic-dns"
     const val TAG_BALANCER = "balancer-main"
     const val TAG_BALANCER_PRE = "balancer"
+    const val TAG_TAILSCALE = "tailscale"
 
     /** Network-related constants. */
     const val UPLINK = "uplink"

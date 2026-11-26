@@ -209,6 +209,7 @@ object CoreConfigManager {
         configureDns(configContext, v2rayConfig, policyGroupBalancerTags)
         configureLocalDns(configContext, v2rayConfig)
         configureRootModeDns(v2rayConfig)
+        configureTailscale(v2rayConfig)
 
         // (added by getDns / getCustomLocalDns) to use the balancer, then add
         // the catch-all balancer rule.
@@ -728,6 +729,124 @@ object CoreConfigManager {
     }
 
     /**
+     * Split tailnet traffic out of the proxy.
+     *
+     * v2rayNG keeps Android's only VpnService. The embedded Tailscale node runs
+     * in userspace (tsnet) and listens on loopback; Xray sends destinations that
+     * belong to the tailnet to that SOCKS5 listener, while everything else keeps
+     * following the user's proxy rules. MagicDNS names are resolved by the
+     * bridge's DNS listener through a domain-scoped DNS server entry.
+     */
+    private fun configureTailscale(v2rayConfig: V2rayConfig) {
+        if (!SettingsManager.isTailscaleEnabled()) return
+
+        val socksPort = SettingsManager.getTailscaleSocksPort()
+        val dnsPort = SettingsManager.getTailscaleDnsPort()
+        val domains = SettingsManager.getTailscaleDomains()
+
+        v2rayConfig.outbounds.removeAll { it.tag == AppConfig.TAG_TAILSCALE }
+        v2rayConfig.outbounds.add(
+            V2rayConfig.OutboundBean(
+                tag = AppConfig.TAG_TAILSCALE,
+                protocol = "socks",
+                settings = V2rayConfig.OutboundBean.OutSettingsBean(
+                    address = AppConfig.LOOPBACK,
+                    port = socksPort
+                ),
+                streamSettings = null,
+                mux = null
+            )
+        )
+
+        v2rayConfig.routing.rules.removeAll { it.outboundTag == AppConfig.TAG_TAILSCALE }
+
+        // MagicDNS names must reach the bridge resolver even when the user did
+        // not enable v2rayNG's local-DNS option, so make sure port 53 is
+        // hijacked into the DNS module just as configureLocalDns does.
+        val dnsHijackMissing = v2rayConfig.routing.rules.none {
+            it.outboundTag == "dns-out" && it.port == "53"
+        }
+        if (dnsHijackMissing) {
+            val inboundTag = if (SettingsManager.isUsingHevTun() && SettingsManager.isVpnMode()) {
+                "socks"
+            } else {
+                "tun"
+            }
+            v2rayConfig.routing.rules.add(
+                0,
+                V2rayConfig.RoutingBean.RulesBean(
+                    inboundTag = arrayListOf(inboundTag),
+                    outboundTag = "dns-out",
+                    port = "53"
+                )
+            )
+            if (v2rayConfig.outbounds.none { it.protocol == "dns" && it.tag == "dns-out" }) {
+                v2rayConfig.outbounds.add(
+                    V2rayConfig.OutboundBean(
+                        protocol = "dns",
+                        tag = "dns-out",
+                        settings = null,
+                        streamSettings = null,
+                        mux = null
+                    )
+                )
+            }
+        }
+
+        // Keep the port-53 hijack rules first, then split tailnet destinations.
+        var insertAt = 0
+        v2rayConfig.routing.rules.forEachIndexed { index, rule ->
+            if (rule.outboundTag == "dns-out" && rule.port == "53") insertAt = index + 1
+        }
+
+        if (SettingsManager.isTailscaleRouteAll() && SettingsManager.getTailscaleExitNode().isNotEmpty()) {
+            v2rayConfig.routing.rules.add(
+                insertAt,
+                V2rayConfig.RoutingBean.RulesBean(
+                    network = "tcp,udp",
+                    outboundTag = AppConfig.TAG_TAILSCALE
+                )
+            )
+        }
+
+        v2rayConfig.routing.rules.add(
+            insertAt,
+            V2rayConfig.RoutingBean.RulesBean(
+                ip = arrayListOf(
+                    "100.64.0.0/10",
+                    "fd7a:115c:a1e0::/48",
+                    "100.100.100.100/32"
+                ),
+                outboundTag = AppConfig.TAG_TAILSCALE
+            )
+        )
+        v2rayConfig.routing.rules.add(
+            insertAt,
+            V2rayConfig.RoutingBean.RulesBean(
+                domain = ArrayList(domains),
+                outboundTag = AppConfig.TAG_TAILSCALE
+            )
+        )
+
+        val dns = v2rayConfig.dns ?: return
+        val servers = dns.servers ?: ArrayList()
+        dns.servers = servers
+        servers.removeAll {
+            it is V2rayConfig.DnsBean.ServersBean &&
+                    it.address == AppConfig.LOOPBACK && it.port == dnsPort
+        }
+        servers.add(
+            0,
+            V2rayConfig.DnsBean.ServersBean(
+                address = AppConfig.LOOPBACK,
+                port = dnsPort,
+                domains = ArrayList(domains),
+                skipFallback = true
+            )
+        )
+    }
+
+    /**
      * Remove speed-test runtime sections when the feature is disabled.
      */
     private fun applySpeedDisabled(v2rayConfig: V2rayConfig) {
@@ -893,19 +1012,19 @@ object CoreConfigManager {
 
         val hosts = buildDnsHostsFromRoutingRules(configContext)
         val validateRegion = MmkvManager.decodeSettingsBool(AppConfig.PREF_DNS_VALIDATE_REGION, true) == true
+        if (validateRegion) {
+            buildDnsValidateRegionFromRoutingRules(
+                configContext = configContext,
+                servers = servers,
+                remoteDns = remoteDns,
+                domesticDns = domesticDns
+            )
+        }
         buildDnsFromRoutingRules(
             configContext = configContext,
             servers = servers,
             remoteDns = remoteDns,
-            domesticDns = domesticDns,
-            excludeRegionDomains = validateRegion,
-        )
-        buildDnsValidateRegionFromRoutingRules(
-            configContext = configContext,
-            servers = servers,
-            remoteDns = remoteDns,
-            domesticDns = domesticDns,
-            validateRegion = validateRegion
+            domesticDns = domesticDns
         )
 
         remoteDns.forEach { servers.add(it) }
@@ -998,16 +1117,18 @@ object CoreConfigManager {
         servers: ArrayList<Any>,
         remoteDns: List<String>,
         domesticDns: List<String>,
-        validateRegion: Boolean,
     ) {
-        if (!validateRegion
-            || configContext.routingRegion.isNullOrBlank()) {
+        if (configContext.routingRegion.isNullOrBlank()) {
             return
         }
 
         val region = configContext.routingRegion
 
-        val regionFilter = buildRegionFilter(configContext)
+        val regionFilter = { domain: String ->
+            domain.startsWith("geosite:")
+                    && (domain.endsWith("-${region}") || domain.endsWith("@${region}"))
+                    || domain == "geosite:${region}"
+        }
 
         val geoipRegion = arrayListOf("geoip:${region}")
         val regionDomains = configContext.routingDomainRules
@@ -1047,20 +1168,15 @@ object CoreConfigManager {
         servers: ArrayList<Any>,
         remoteDns: List<String>,
         domesticDns: List<String>,
-        excludeRegionDomains: Boolean,
     ) {
-        val regionFilter = if (excludeRegionDomains) buildRegionFilter(configContext) else { _: String -> false }
-
         configContext.routingDomainRules.forEach { rule ->
             when (rule.outboundTag) {
                 AppConfig.TAG_DIRECT -> {
-                    val domains = rule.domain.filterNot { regionFilter(it) }
-                    if (domains.isEmpty()) return@forEach
                     domesticDns.forEachIndexed { dnsIndex, address ->
                         servers.add(
                             V2rayConfig.DnsBean.ServersBean(
                                 address = address,
-                                domains = domains,
+                                domains = rule.domain,
                                 skipFallback = true,
                                 finalQuery = if (dnsIndex == domesticDns.lastIndex) true else null,
                                 tag = AppConfig.TAG_DOMESTIC_DNS
@@ -1082,17 +1198,6 @@ object CoreConfigManager {
                     }
                 }
             }
-        }
-    }
-
-    private fun buildRegionFilter(configContext: CoreConfigContext): (String) -> Boolean {
-        val region = configContext.routingRegion
-        return if (region.isNullOrBlank()) { _: String ->
-            false
-        } else { domain: String ->
-            domain.startsWith("geosite:")
-                    && (domain.endsWith("-${region}") || domain.endsWith("@${region}"))
-                    || domain == "geosite:${region}"
         }
     }
 

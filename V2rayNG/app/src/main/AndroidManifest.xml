@@ -150,6 +150,9 @@
             android:name=".ui.logcat.LogcatActivity"
             android:exported="false" />
         <activity
+            android:name=".ui.tailscale.TailscaleActivity"
+            android:exported="false" />
+        <activity
             android:name=".ui.routing.RoutingSettingActivity"
             android:exported="false" />
         <activity
@@ -224,6 +227,12 @@
         <activity
             android:name=".ui.TranslatorsActivity"
             android:exported="false" />
+
+        <service
+            android:name=".service.TailscaleService"
+            android:enabled="true"
+            android:exported="false"
+            android:foregroundServiceType="specialUse" />
 
         <service
             android:name=".service.CoreVpnService"

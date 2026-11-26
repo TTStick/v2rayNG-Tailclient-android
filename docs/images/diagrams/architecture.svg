@@ -1,0 +1,166 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1000" viewBox="0 0 1600 1000" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, Noto Sans CJK SC, sans-serif">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#f8fafc"/>
+      <stop offset="1" stop-color="#eef2ff"/>
+    </linearGradient>
+    <filter id="shadow" x="-20%" y="-20%" width="140%" height="150%">
+      <feDropShadow dx="0" dy="10" stdDeviation="16" flood-color="#0f172a" flood-opacity="0.07"/>
+    </filter>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#94a3b8"/>
+    </marker>
+    <marker id="arrow-purple" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#7c3aed"/>
+    </marker>
+    <marker id="arrow-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#2563eb"/>
+    </marker>
+    <marker id="arrow-teal" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#0f766e"/>
+    </marker>
+  </defs>
+
+  <rect width="1600" height="1000" fill="url(#bg)"/>
+
+  <!-- header -->
+  <text x="64" y="72" font-size="34" font-weight="700" fill="#0f172a">整体架构：一个 VPN，两套网络</text>
+  <text x="64" y="106" font-size="16" fill="#475569">v2rayNG 独占 Android 唯一的 VpnService；Tailscale 以用户态 tsnet 运行，通过本地 SOCKS5 接入。</text>
+  <g>
+    <rect x="1160" y="44" width="376" height="52" rx="26" fill="#ffffff" stroke="#dbe3ff"/>
+    <circle cx="1188" cy="70" r="7" fill="#7c3aed"/>
+    <text x="1206" y="76" font-size="15" font-weight="600" fill="#334155">v2rayNG 2.4.2 + tsnet</text>
+  </g>
+
+  <!-- android container -->
+  <rect x="48" y="138" width="1004" height="790" rx="28" fill="#f7f9ff" stroke="#dbe3ff" stroke-width="2"/>
+  <text x="78" y="180" font-size="16" font-weight="700" fill="#4338ca">Android App 进程 · 唯一 VpnService · 单一 TUN</text>
+
+  <!-- vpn card -->
+  <g filter="url(#shadow)">
+    <rect x="80" y="208" width="940" height="108" rx="20" fill="#ffffff" stroke="#e2e8f0"/>
+  </g>
+  <rect x="80" y="208" width="8" height="108" rx="4" fill="#2563eb"/>
+  <text x="112" y="246" font-size="21" font-weight="700" fill="#0f172a">v2rayNG VpnService</text>
+  <text x="112" y="274" font-size="13" fill="#64748b">Android 唯一允许生效的 VPN 接口，所有应用流量从这里进入</text>
+  <g font-size="13" font-weight="600">
+    <rect x="520" y="242" width="112" height="38" rx="19" fill="#eff6ff" stroke="#bfdbfe"/>
+    <text x="576" y="267" text-anchor="middle" fill="#1d4ed8">TUN tun0</text>
+    <rect x="644" y="242" width="186" height="38" rx="19" fill="#eff6ff" stroke="#bfdbfe"/>
+    <text x="737" y="267" text-anchor="middle" fill="#1d4ed8">hev-socks5-tunnel</text>
+    <rect x="842" y="242" width="166" height="38" rx="19" fill="#eff6ff" stroke="#bfdbfe"/>
+    <text x="925" y="267" text-anchor="middle" fill="#1d4ed8">Xray SOCKS :10808</text>
+  </g>
+
+  <!-- arrow vpn -> router -->
+  <path d="M550 316 L550 356" stroke="#94a3b8" stroke-width="2" marker-end="url(#arrow)"/>
+
+  <!-- router card -->
+  <g filter="url(#shadow)">
+    <rect x="160" y="360" width="780" height="152" rx="20" fill="#ffffff" stroke="#c7d2fe"/>
+  </g>
+  <text x="192" y="400" font-size="20" font-weight="700" fill="#0f172a">Xray 路由分流</text>
+  <text x="192" y="426" font-size="13" fill="#64748b">嗅探目标域名 / 解析 IP，命中规则后选择出口</text>
+  <g font-size="13.5" font-weight="600">
+    <rect x="192" y="448" width="500" height="42" rx="12" fill="#f5f3ff" stroke="#ddd6fe"/>
+    <circle cx="214" cy="469" r="11" fill="#7c3aed"/>
+    <text x="214" y="474" text-anchor="middle" font-size="12" fill="#ffffff">1</text>
+    <text x="236" y="474" fill="#6d28d9">100.64.0.0/10 · fd7a:115c:a1e0::/48 · *.ts.net</text>
+    <rect x="706" y="448" width="204" height="42" rx="12" fill="#eff6ff" stroke="#bfdbfe"/>
+    <circle cx="728" cy="469" r="11" fill="#2563eb"/>
+    <text x="728" y="474" text-anchor="middle" font-size="12" fill="#ffffff">2</text>
+    <text x="750" y="474" fill="#1d4ed8">其余流量</text>
+  </g>
+
+  <!-- router -> tailscale -->
+  <path d="M320 512 L320 548" stroke="#7c3aed" stroke-width="2.2" marker-end="url(#arrow-purple)"/>
+  <text x="334" y="536" font-size="12" fill="#7c3aed">命中 ①</text>
+  <!-- router -> proxy -->
+  <path d="M790 512 L790 548" stroke="#2563eb" stroke-width="2.2" marker-end="url(#arrow-blue)"/>
+  <text x="804" y="536" font-size="12" fill="#2563eb">命中 ②</text>
+
+  <!-- tailscale outbound card -->
+  <rect x="80" y="552" width="470" height="146" rx="20" fill="#faf5ff" stroke="#ddd6fe" stroke-width="1.5"/>
+  <text x="110" y="588" font-size="19" font-weight="700" fill="#6d28d9">tailscale 出口</text>
+  <rect x="110" y="604" width="296" height="36" rx="10" fill="#ffffff" stroke="#ddd6fe"/>
+  <text x="126" y="628" font-size="14" font-family="SFMono-Regular, Menlo, Consolas, monospace" fill="#5b21b6">socks 127.0.0.1:11808</text>
+  <text x="110" y="668" font-size="12.5" fill="#7c3aed">Xray socks outbound，仅 tailnet 目标会命中</text>
+
+  <!-- bridge card -->
+  <path d="M315 698 L315 736" stroke="#7c3aed" stroke-width="2.2" marker-end="url(#arrow-purple)"/>
+  <g filter="url(#shadow)">
+    <rect x="80" y="736" width="470" height="158" rx="20" fill="#ffffff" stroke="#ddd6fe"/>
+  </g>
+  <text x="110" y="774" font-size="18" font-weight="700" fill="#6d28d9">tsnet：用户态 Tailscale</text>
+  <g font-size="13" fill="#475569">
+    <circle cx="120" cy="800" r="3" fill="#a78bfa"/>
+    <text x="134" y="805">登录 / 状态 / 设备列表 / 退出</text>
+    <circle cx="120" cy="828" r="3" fill="#a78bfa"/>
+    <text x="134" y="833">SOCKS5 TCP+UDP · MagicDNS DNS :15353</text>
+    <circle cx="120" cy="856" r="3" fill="#a78bfa"/>
+    <text x="134" y="861">Exit Node · 接受子网路由 · 不创建 TUN</text>
+  </g>
+
+  <!-- proxy card -->
+  <rect x="590" y="552" width="430" height="146" rx="20" fill="#f8fafc" stroke="#dbeafe" stroke-width="1.5"/>
+  <text x="620" y="588" font-size="19" font-weight="700" fill="#1d4ed8">原有代理出口</text>
+  <text x="620" y="616" font-size="13.5" fill="#475569">VMess / VLESS / Shadowsocks</text>
+  <text x="620" y="640" font-size="13.5" fill="#475569">Trojan / Hysteria2 / WireGuard …</text>
+  <rect x="620" y="654" width="150" height="30" rx="15" fill="#eff6ff" stroke="#bfdbfe"/>
+  <text x="695" y="674" text-anchor="middle" font-size="12" fill="#1d4ed8">代理服务器 → Internet</text>
+
+  <!-- right: control plane -->
+  <g filter="url(#shadow)">
+    <rect x="1090" y="190" width="462" height="132" rx="20" fill="#ffffff" stroke="#e2e8f0"/>
+  </g>
+  <text x="1120" y="230" font-size="19" font-weight="700" fill="#0f172a">Tailscale 控制平面</text>
+  <text x="1120" y="258" font-size="13.5" fill="#475569">官方 controlplane 或自建 Headscale</text>
+  <text x="1120" y="284" font-size="13" fill="#7c3aed">登录授权 · 下发设备列表 / DERP / DNS 配置</text>
+
+  <!-- tailnet card -->
+  <g filter="url(#shadow)">
+    <rect x="1090" y="370" width="462" height="250" rx="20" fill="#f0fdfa" stroke="#99f6e4"/>
+  </g>
+  <text x="1120" y="410" font-size="19" font-weight="700" fill="#0f766e">Tailnet（WireGuard 加密组网）</text>
+  <g>
+    <rect x="1120" y="428" width="402" height="44" rx="12" fill="#ffffff" stroke="#ccfbf1"/>
+    <circle cx="1144" cy="450" r="6" fill="#10b981"/>
+    <text x="1162" y="455" font-size="14" fill="#0f172a">MacBook · 100.64.0.1</text>
+    <rect x="1120" y="482" width="402" height="44" rx="12" fill="#ffffff" stroke="#ccfbf1"/>
+    <circle cx="1144" cy="504" r="6" fill="#10b981"/>
+    <text x="1162" y="509" font-size="14" fill="#0f172a">手机 · 100.64.0.2</text>
+    <rect x="1120" y="536" width="402" height="44" rx="12" fill="#ffffff" stroke="#ccfbf1"/>
+    <circle cx="1144" cy="558" r="6" fill="#94a3b8"/>
+    <text x="1162" y="563" font-size="14" fill="#0f172a">Exit Node · 可选出口</text>
+  </g>
+  <text x="1120" y="602" font-size="12.5" fill="#0f766e">MagicDNS：device.tailnet.ts.net → 100.64.x.x</text>
+
+  <!-- internet card -->
+  <rect x="1090" y="664" width="462" height="112" rx="20" fill="#ffffff" stroke="#e2e8f0"/>
+  <text x="1120" y="704" font-size="19" font-weight="700" fill="#0f172a">Internet</text>
+  <text x="1120" y="732" font-size="13" fill="#475569">经代理服务器访问（命中 ②）</text>
+  <text x="1120" y="754" font-size="13" fill="#475569">或经 Tailscale Exit Node 访问（可选）</text>
+
+  <!-- bridge -> control plane -->
+  <path d="M550 772 L1030 772 L1030 256 L1082 256" fill="none" stroke="#a78bfa" stroke-width="2" stroke-dasharray="7 6" marker-end="url(#arrow-purple)"/>
+  <rect x="820" y="744" width="152" height="26" rx="13" fill="#faf5ff" stroke="#ddd6fe"/>
+  <text x="896" y="762" text-anchor="middle" font-size="12" fill="#6d28d9">登录 / 状态同步</text>
+
+  <!-- bridge -> tailnet -->
+  <path d="M550 844 L1040 844 L1040 520 L1082 520" fill="none" stroke="#7c3aed" stroke-width="2.4" marker-end="url(#arrow-purple)"/>
+  <rect x="820" y="816" width="164" height="26" rx="13" fill="#faf5ff" stroke="#ddd6fe"/>
+  <text x="902" y="834" text-anchor="middle" font-size="12" fill="#6d28d9">WireGuard / DERP</text>
+
+  <!-- tailnet -> internet -->
+  <path d="M1320 622 L1320 656" stroke="#0f766e" stroke-width="2" stroke-dasharray="6 5" marker-end="url(#arrow-teal)"/>
+  <text x="1334" y="644" font-size="11.5" fill="#0f766e">Exit Node</text>
+
+  <!-- note -->
+  <rect x="1090" y="806" width="462" height="92" rx="18" fill="#fff7ed" stroke="#fed7aa"/>
+  <text x="1118" y="840" font-size="15" font-weight="700" fill="#9a3412">分流保证</text>
+  <text x="1118" y="864" font-size="13" fill="#9a3412">Tailscale 流量不经过 Xray 代理；</text>
+  <text x="1118" y="884" font-size="13" fill="#9a3412">其余流量不进入 Tailscale。</text>
+
+  <!-- footer -->
+  <text x="64" y="966" font-size="12.5" fill="#64748b">Android 7.0+ · arm64 · Tailscale 以 tsnet 用户态运行，入站/ICMP/Taildrop 不在桥接范围</text>
+</svg>

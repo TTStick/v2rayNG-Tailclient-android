@@ -210,6 +210,10 @@ class CoreVpnService : VpnService(), ServiceControl {
                 val addr = it.split('/')
                 builder.addRoute(addr[0], addr[1].toInt())
             }
+            // The bypass-LAN route list excludes CGNAT; the tailnet lives there.
+            if (SettingsManager.isTailscaleEnabled()) {
+                builder.addRoute(AppConfig.TAILSCALE_ROUTE, AppConfig.TAILSCALE_ROUTE_PREFIX)
+            }
         } else {
             builder.addRoute("0.0.0.0", 0)
         }
@@ -220,6 +224,12 @@ class CoreVpnService : VpnService(), ServiceControl {
             if (bypassLan) {
                 builder.addRoute("2000::", 3) // Currently only 1/8 of total IPv6 is in use
                 builder.addRoute("fc00::", 18) // Xray-core default FakeIPv6 Pool
+                if (SettingsManager.isTailscaleEnabled()) {
+                    builder.addRoute(
+                        AppConfig.TAILSCALE_IPV6_ROUTE,
+                        AppConfig.TAILSCALE_IPV6_ROUTE_PREFIX
+                    )
+                }
             } else {
                 builder.addRoute("::", 0)
             }

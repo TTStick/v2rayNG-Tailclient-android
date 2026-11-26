@@ -417,6 +417,76 @@ object SettingsManager {
         return MmkvManager.decodeSettingsBool(AppConfig.PREF_USE_HEV_TUNNEL, true)
     }
 
+    /** Whether the embedded Tailscale (userspace) bridge is enabled. */
+    fun isTailscaleEnabled(): Boolean {
+        return MmkvManager.decodeSettingsBool(AppConfig.PREF_TAILSCALE_ENABLED, false)
+    }
+
+    fun getTailscaleHostname(): String {
+        return MmkvManager.decodeSettingsString(AppConfig.PREF_TAILSCALE_HOSTNAME).orEmpty()
+    }
+
+    fun getTailscaleAuthKey(): String {
+        return MmkvManager.decodeSettingsString(AppConfig.PREF_TAILSCALE_AUTH_KEY).orEmpty()
+    }
+
+    fun getTailscaleControlUrl(): String {
+        return MmkvManager.decodeSettingsString(AppConfig.PREF_TAILSCALE_CONTROL_URL).orEmpty()
+    }
+
+    fun getTailscaleSocksPort(): Int {
+        return Utils.parseInt(
+            MmkvManager.decodeSettingsString(AppConfig.PREF_TAILSCALE_SOCKS_PORT),
+            AppConfig.TAILSCALE_SOCKS_PORT_DEFAULT
+        )
+    }
+
+    fun getTailscaleDnsPort(): Int {
+        return Utils.parseInt(
+            MmkvManager.decodeSettingsString(AppConfig.PREF_TAILSCALE_DNS_PORT),
+            AppConfig.TAILSCALE_DNS_PORT_DEFAULT
+        )
+    }
+
+    fun getTailscaleExitNode(): String {
+        return MmkvManager.decodeSettingsString(AppConfig.PREF_TAILSCALE_EXIT_NODE).orEmpty()
+    }
+
+    fun isTailscaleAcceptRoutes(): Boolean {
+        return MmkvManager.decodeSettingsBool(AppConfig.PREF_TAILSCALE_ACCEPT_ROUTES, true)
+    }
+
+    /** Route all TCP/UDP through the tailnet (requires an exit node). */
+    fun isTailscaleRouteAll(): Boolean {
+        return MmkvManager.decodeSettingsBool(AppConfig.PREF_TAILSCALE_ROUTE_ALL, false)
+    }
+
+    /**
+     * Domains that must be resolved by the Tailscale bridge's DNS server:
+     * the MagicDNS suffix plus every peer's short and full DNS name.
+     */
+    fun getTailscaleDomains(): List<String> {
+        val raw = MmkvManager.decodeSettingsString(AppConfig.PREF_TAILSCALE_DOMAINS).orEmpty()
+        if (raw.isBlank()) return listOf("domain:ts.net")
+        return try {
+            val element = com.google.gson.JsonParser.parseString(raw)
+            if (!element.isJsonArray) return listOf("domain:ts.net")
+            val out = element.asJsonArray.mapNotNull {
+                it.takeIf { e -> e.isJsonPrimitive }?.asString
+            }
+            (out + "domain:ts.net").distinct()
+        } catch (_: Exception) {
+            listOf("domain:ts.net")
+        }
+    }
+
+    fun saveTailscaleDomains(domains: List<String>) {
+        MmkvManager.encodeSettings(
+            AppConfig.PREF_TAILSCALE_DOMAINS,
+            JsonUtil.toJson(domains.distinct())
+        )
+    }
+
     /**
      * Check if VPN mode is enabled.
      * @return True if VPN mode is enabled, false otherwise.
