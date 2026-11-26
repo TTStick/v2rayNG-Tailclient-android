@@ -336,11 +336,6 @@
     <string name="title_pref_hev_tunnel_loglevel">Hev TUN log level</string>
     <string name="title_pref_hev_tunnel_rw_timeout">Hev TUN read/write timeout (seconds; TCP/UDP defaults: 300/60)</string>
     <string name="title_mode_settings">Mode Settings</string>
-    <string name="title_root_mode_enabled">Enable root mode (root users)</string>
-    <string name="summary_root_mode_enabled">Use root access for low-level transparent proxying. Root mode handles network traffic directly instead of using the Android VPN service. Standard mode, per-app routing, and VPN-related settings do not apply while root mode is enabled.</string>
-    <string name="toast_root_required">Root access is required for this feature</string>
-    <string name="title_root_lan_sharing">Share VPN with LAN / tethered devices (root users)</string>
-    <string name="summary_root_lan_sharing">Route traffic from Wi-Fi hotspot and USB-tethered devices through the VPN.</string>
 
     <string name="title_logcat" translatable="false">Logcat</string>
     <string name="logcat_copy">Copy</string>

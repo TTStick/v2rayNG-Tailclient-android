@@ -8,7 +8,7 @@ These rules apply to the service and service-adjacent paths listed in the reposi
 - The daemon process `:RunSoLibV2RayDaemon` is the only authority for whether the native
   core is running. Do not use a UI-process singleton, cached Boolean, bound-service
   assumption, or successful broadcast send as proof of daemon state.
-- Route every app-initiated VPN, proxy-only, and root start through `LauncherManager`.
+- Route every app-initiated VPN and proxy-only start through `LauncherManager`.
   Route service commands and their results through `MessageHelper`. Put lifecycle state
   shared by two or more run modes in `CoreServiceManager` or `ServiceControl`. Do not
   load or query the native core from the UI process to decide start, stop, or restart.
@@ -16,30 +16,30 @@ These rules apply to the service and service-adjacent paths listed in the reposi
   restart intent and the `VpnService.SERVICE_INTERFACE` action without requiring the
   app-initiated `LauncherManager` path.
 - A start path is idempotent only when a second equivalent command leaves exactly one
-  native core, tunnel, foreground notification update loop, worker set, and root rule
-  set. Every edit to start dispatch or `onStartCommand` must preserve that result.
+  native core, tunnel, foreground notification update loop, and worker set. Every edit
+  to start dispatch or `onStartCommand` must preserve that result.
 - In each `onStartCommand`, enter foreground before reading configuration, opening a
   file or socket, starting a coroutine that performs setup, invoking native code, or
-  executing a root command. `CoreVpnService`, `CoreProxyOnlyService`, and
-  `CoreRootService` must call `NotificationManager.ensureForeground()`;
+  executing a shell command. `CoreVpnService` and `CoreProxyOnlyService` must call
+  `NotificationManager.ensureForeground()`;
   `CoreTestService` and `SubscriptionUpdateService` must call
   `NotificationHelper.startForeground()`.
 - On setup failure, cancel the setup job, release every resource created by that attempt,
-  remove partial root or VPN state, and stop the failed service instance. Do not return a
+  remove partial VPN state, and stop the failed service instance. Do not return a
   sticky restart mode unless `CoreServiceManager.isRunning()` is true, the service owns
-  every tunnel or root resource required by its run mode, and the Android restart path
+  every tunnel resource required by its run mode, and the Android restart path
   reconstructs configuration, native core, notification, and mode-owned resources
   without UI-process state.
 - Preserve these ownership boundaries: `CoreVpnService` owns the VPN interface and
-  socket protection; `CoreProxyOnlyService` owns local-proxy mode; `CoreRootService`
-  owns root routing. Code used by two or more of these services belongs in their common
-  lifecycle layer. Code used by one mode remains in that mode's service.
+  socket protection; `CoreProxyOnlyService` owns local-proxy mode. Code used by both
+  belongs in their common lifecycle layer. Code used by one mode remains in that mode's
+  service.
 
 ## Cleanup, concurrency, networking, and IPC
 
 - Teardown must prevent new work before releasing dependencies. Mark the service as
   stopping, reject or invalidate pending start/reload work, cancel and join setup jobs,
-  then release owned resources. Remove root routing before stopping its core listener.
+  then release owned resources. Release tunnel resources before stopping the core listener.
   Close each VPN descriptor and tun2socks resource once on setup failure, revoke, stop,
   and destroy; make repeated teardown calls no-ops after the first close.
 - Every new coroutine launched by a service must be a child of a job or scope stored by
@@ -47,7 +47,7 @@ These rules apply to the service and service-adjacent paths listed in the reposi
   `onDestroy`. Do not use `GlobalScope`, an anonymous standalone `CoroutineScope`, or a
   job whose parent outlives the service and later recreates routes, notifications,
   files, or native state.
-- Do not add root commands, file I/O, network probes, or native calls directly to
+- Do not add shell commands, file I/O, network probes, or native calls directly to
   `onCreate`, `onStartCommand`, `onRevoke`, or `onDestroy` on the main thread. Perform
   the operation in the service-owned scope. If traffic-leak prevention requires the
   callback to await completion, the call site must contain an explicit timeout and a
@@ -67,9 +67,9 @@ These rules apply to the service and service-adjacent paths listed in the reposi
 
 ## Native resources, logging, and validation
 
-- `TProxyService` loads the JNI library `libhev-socks5-tunnel.so`; root mode executes
-  the separately packaged `libhevsockstun.so`. A native or packaging diff must inspect
-  the produced APK as a ZIP and confirm both HEV files and `libgojni.so` for every ABI
+- `TProxyService` loads the JNI library `libhev-socks5-tunnel.so`. A native or packaging
+  diff must inspect the produced APK as a ZIP and confirm this HEV file and `libgojni.so`
+  for every ABI
   selected by `ABI_FILTERS` or, when that property is absent, every ABI in the app's
   default `splits.abi` block.
 - A recoverable start, stop, reload, handover, or cleanup failure log must include the
@@ -84,7 +84,7 @@ These rules apply to the service and service-adjacent paths listed in the reposi
     - Stop or teardown: normal stop, repeated stop, and stop while setup is in flight.
     - Restart or network handover: successful restart/handover and a stop racing the
       pending restart/handover.
-    - Shared lifecycle code: run the mapped scenarios in VPN, proxy-only, and root modes.
+    - Shared lifecycle code: run the mapped scenarios in VPN and proxy-only modes.
       Mode-owned code: run them in the owning mode.
 - Every service lifecycle scenario above requires an emulator or physical device; a JVM
   test or assembled APK is not a substitute. Record each scenario that did not run under

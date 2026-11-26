@@ -5,7 +5,6 @@ import android.content.Intent
 import android.provider.Settings
 import com.v2ray.ang.AppConfig
 import com.v2ray.ang.R
-import com.v2ray.ang.root.RootManager
 import com.v2ray.ang.ui.base.BaseViewModel
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -21,23 +20,6 @@ class SettingsViewModel(application: Application) : BaseViewModel(application) {
         _systemVpnSettingsAvailable.value = withContext(Dispatchers.IO) {
             // Android exposes the VPN page, not a direct link to the Always-on VPN switch.
             Intent(Settings.ACTION_VPN_SETTINGS).resolveActivity(getApplication<Application>().packageManager) != null
-        }
-    }
-
-    /**
-     * Checks for root access and requests it if necessary.
-     * Updates [isLoading] during the process.
-     */
-    fun checkAndRequestRoot(onSuccess: () -> Unit) {
-        launchLoading {
-            val hasRoot = withContext(Dispatchers.IO) {
-                RootManager.refresh()
-            }
-            if (hasRoot) {
-                onSuccess()
-            } else {
-                toastError(R.string.toast_root_required)
-            }
         }
     }
 

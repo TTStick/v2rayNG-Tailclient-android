@@ -336,11 +336,6 @@
     <string name="title_pref_hev_tunnel_loglevel">Hev TUN 日誌層級</string>
     <string name="title_pref_hev_tunnel_rw_timeout">Hev TUN 讀寫逾時（秒；TCP/UDP 預設 300/60）</string>
     <string name="title_mode_settings">模式設定</string>
-    <string name="title_root_mode_enabled">啟用 Root 模式 (僅限 Root 使用者)</string>
-    <string name="summary_root_mode_enabled">使用 Root 權限實作底層透明代理。Root 模式不使用 Android 的 VPN 服務，而是直接處理網路流量。啟用期間，一般模式、個別應用程式路由及相關 VPN 設定不會生效。</string>
-    <string name="toast_root_required">此功能需要 Root 權限</string>
-    <string name="title_root_lan_sharing">與區域網路 / 熱點裝置共用 VPN (僅限 Root 使用者)</string>
-    <string name="summary_root_lan_sharing">將 Wi-Fi 熱點和 USB 網路共享裝置的流量透過 VPN 轉送。</string>
 
     <string name="title_logcat" translatable="false">Logcat</string>
     <string name="logcat_copy">複製</string>

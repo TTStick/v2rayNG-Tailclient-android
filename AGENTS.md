@@ -9,7 +9,7 @@ listed path, including when the agent starts at the repository root:
   `V2rayNG/app/src/main/java/com/v2ray/ang/service/`,
   `V2rayNG/app/src/test/java/com/v2ray/ang/service/`, and these paths under
   `V2rayNG/app/src/main/java/com/v2ray/ang/`: `core/CoreServiceManager.kt`,
-  `core/LauncherManager.kt`, `root/`, `contracts/ServiceControl.kt`,
+  `core/LauncherManager.kt`, `contracts/ServiceControl.kt`,
   `contracts/Tun2SocksControl.kt`, `handler/NotificationManager.kt`,
   `helper/MessageHelper.kt`, and `helper/NotificationHelper.kt`.
 - Read `V2rayNG/app/src/main/java/com/v2ray/ang/ui/AGENTS.md` for

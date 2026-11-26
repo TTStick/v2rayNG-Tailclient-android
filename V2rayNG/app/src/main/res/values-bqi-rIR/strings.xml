@@ -336,11 +336,6 @@
     <string name="title_pref_hev_tunnel_loglevel">سئت گوزارشا Hev TUN</string>
     <string name="title_pref_hev_tunnel_rw_timeout">زمووݩ مندیر بیڌن خوندن/هؽل کردن Hev TUN (سانیه؛ پؽش‌فرز TCP/UDP: 300/60)</string>
     <string name="title_mode_settings">سامووا هالت</string>
-    <string name="title_root_mode_enabled">هالت رۊت ره وست (منتورووݩ رۊت)</string>
-    <string name="summary_root_mode_enabled">ره وستن پروکسی شفاف سئت بلم وا امتیازا ریشه. ای هالت، VPN استاندارد سیستوم ٱندروید ن دور ازنه تا موستقیمن پوی ترافیک شبکه لمی ن وا دست بگره. بئڌ ره وندن، هالت معمۊلی ٱسلی، تور جۊری هر برنومه وو سامووا VPN مربۊته کاملن نا موئتبر ابۊن.</string>
-    <string name="toast_root_required">دسرسی رۊت سی ای ویژیی لازوم هڌ</string>
-    <string name="title_root_lan_sharing">یک رسۊوی LAN / تترینگ (منتورووݩ رۊت وابیڌه)</string>
-    <string name="summary_root_lan_sharing">ترافیک هات‌اسپات وای‌فای وو دسگا یل منپیز وابیڌه وا USB (تترینگ) ن ز تور VPN بفشنین.</string>
 
     <string name="title_logcat" translatable="false">Logcat</string>
     <string name="logcat_copy">لف گیری</string>

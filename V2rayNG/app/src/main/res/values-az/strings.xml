@@ -337,11 +337,6 @@
     <string name="title_pref_hev_tunnel_loglevel">Hev TUN jurnal səviyyəsi</string>
     <string name="title_pref_hev_tunnel_rw_timeout">Hev TUN oxuma/yazma vaxt aşımı (saniyə; TCP/UDP standartları: 300/60)</string>
     <string name="title_mode_settings">Rejim Tənzimləmələri</string>
-    <string name="title_root_mode_enabled">Root rejimini aktivləşdir (root istifadəçiləri)</string>
-    <string name="summary_root_mode_enabled">Aşağı səviyyəli şəffaf proksiləmə üçün root icazəsindən istifadə edin. Root rejimi Android VPN xidmətindən istifadə etmək əvəzinə şəbəkə trafikini birbaşa idarə edir. Root rejimi aktiv olduqda standart rejim, tətbiq üzrə marşrutlaşdırma və VPN ilə bağlı tənzimləmələr tətbiq edilmir.</string>
-    <string name="toast_root_required">Bu funksiya üçün Root icazəsi tələb olunur</string>
-    <string name="title_root_lan_sharing">VPN-i LAN / modem rejimindəki cihazlarla paylaş (root istifadəçiləri)</string>
-    <string name="summary_root_lan_sharing">Wi-Fi giriş nöqtəsi (hotspot) və USB modem rejiminə qoşulmuş cihazların trafikini VPN vasitəsilə yönləndirin.</string>
 
     <string name="title_logcat" translatable="false">Logcat</string>
     <string name="logcat_copy">Kopyala</string>

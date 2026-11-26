@@ -84,6 +84,12 @@
 - v2rayNG 的 UI 框架、主题、Compose 组件、MMKV 存储、通知/服务生命周期（除下表列出的文件）。
 - `tailscale-android-main/android/` 下的官方客户端代码只作为参考，未参与编译。
 
+**移除的上游功能**
+
+- root 模式：`CoreRootService`、`root/` 包（RootManager / RootShell / RootProxyManager / RootLanSharing / RootProcessRunner）
+- root 局域网 / Wi-Fi 热点 / USB 共享
+- 相关设置开关、字符串、manifest 声明、单元测试，以及 `libhevsockstun.so` 与 root 版 hev 可执行文件构建
+
 **修改过的上游文件**
 
 > 下表 `V2rayNG/...` 均相对仓库根目录。
@@ -126,7 +132,6 @@
 | --- | --- |
 | `V2rayNG/app/libs/libv2ray.aar` | `builddeps/src/combined` 经 `gomobile bind` 生成，内含 Xray + tsbridge + 一个 `libgojni.so` |
 | `V2rayNG/app/libs/arm64-v8a/libhev-socks5-tunnel.so` | `compile-hevtun.sh` + NDK 从 hev 源码编译 |
-| `V2rayNG/app/libs/arm64-v8a/libhevsockstun.so` | 同上（root 模式可执行文件，重命名为 `.so`） |
 | [GitHub Releases 附件](https://github.com/TTStick/v2rayNG-Tailclient-android/releases/tag/v2.4.2-ts) | 由 `V2rayNG/app/build/.../v2rayNG_2.4.2-ts_arm64-v8a.apk` 上传；源码仓库不存 APK |
 
 **测试工具（不参与 APK）**
@@ -238,6 +243,8 @@ Android 同一时间只允许一个 `VpnService` 生效。官方 Tailscale 和 v
 | 桥接日志 | ✅ | 高级 → Bridge logs |
 | 别人主动连手机 / ICMP / Taildrop | ❌ | 用户态 tsnet 不支持 |
 | 自定义配置 profile 自动注入 | ❌ | 仅标准 profile 会自动加 tailscale 路由 |
+
+> **Root 功能已移除**：本版本删除了 v2rayNG 原有的 root 模式、root 热点/USB 共享、`su` 检测及相关 iptables 透明代理代码，不再包含 `libhevsockstun.so`。只保留标准 VpnService 与本地代理模式。
 
 ---
 
@@ -351,7 +358,7 @@ git submodule update --init --recursive
 
 脚本会：
 
-- 用 NDK 编译 `libhev-socks5-tunnel.so` / `libhevsockstun.so`
+- 用 NDK 编译 JNI 库 `libhev-socks5-tunnel.so`
 - 把 `libtailnet` 的 Go 源码同步到合并模块
 - 用 **一次** `gomobile bind` 输出 `libv2ray.aar`（Xray + tsbridge 共用一个 Go 运行时）
 

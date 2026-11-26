@@ -57,7 +57,7 @@ object CoreServiceManager {
     @Volatile
     private var isReloading = false
 
-    /** Tun descriptor the core was started with, null in the proxy only and root run modes. */
+    /** Tun descriptor the core was started with, null in the proxy-only run mode. */
     private var currentVpnInterface: ParcelFileDescriptor? = null
 
     var serviceControl: SoftReference<ServiceControl>? = null
@@ -228,8 +228,8 @@ object CoreServiceManager {
 
     /**
      * Subscribes to upstream network changes for whichever run mode is active.
-     * All three services share this manager, so the tunnel recovers from a handover in proxy only
-     * and root mode as well, not just behind the VPN interface.
+     * Both services share this manager, so the tunnel recovers from a handover in proxy-only
+     * mode as well, not just behind the VPN interface.
      */
     private fun startNetworkMonitor(service: Service) {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.P) return
