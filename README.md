@@ -18,7 +18,7 @@
 </p>
 
 <p align="center">
-  <a href="dist/v2rayNG-tailscale-2.4.2-ts-arm64.apk"><b>⬇️ 下载 APK（arm64，debug 签名）</b></a>
+  <a href="https://github.com/TTStick/v2rayNG-Tailclient-android/releases/download/v2.4.2-ts/v2rayNG-tailscale-2.4.2-ts-arm64.apk"><b>⬇️ 下载 APK（arm64，debug 签名）</b></a>
   &nbsp;·&nbsp;
   <a href="README.md">使用说明</a>
   &nbsp;·&nbsp;
@@ -127,7 +127,7 @@
 | `V2rayNG/app/libs/libv2ray.aar` | `builddeps/src/combined` 经 `gomobile bind` 生成，内含 Xray + tsbridge + 一个 `libgojni.so` |
 | `V2rayNG/app/libs/arm64-v8a/libhev-socks5-tunnel.so` | `compile-hevtun.sh` + NDK 从 hev 源码编译 |
 | `V2rayNG/app/libs/arm64-v8a/libhevsockstun.so` | 同上（root 模式可执行文件，重命名为 `.so`） |
-| `dist/*.apk` | `./gradlew :app:assemblePlaystoreDebug` 生成，debug 签名 |
+| [GitHub Releases 附件](https://github.com/TTStick/v2rayNG-Tailclient-android/releases/tag/v2.4.2-ts) | 由 `V2rayNG/app/build/.../v2rayNG_2.4.2-ts_arm64-v8a.apk` 上传；源码仓库不存 APK |
 
 **测试工具（不参与 APK）**
 
@@ -245,8 +245,13 @@ Android 同一时间只允许一个 `VpnService` 生效。官方 Tailscale 和 v
 
 ### 1. 安装
 
+从 [Releases](https://github.com/TTStick/v2rayNG-Tailclient-android/releases/tag/v2.4.2-ts) 下载 APK，或：
+
 ```bash
-adb install -r dist/v2rayNG-tailscale-2.4.2-ts-arm64.apk
+curl -L -o v2rayNG-tailscale-2.4.2-ts-arm64.apk \
+  https://github.com/TTStick/v2rayNG-Tailclient-android/releases/download/v2.4.2-ts/v2rayNG-tailscale-2.4.2-ts-arm64.apk
+
+adb install -r v2rayNG-tailscale-2.4.2-ts-arm64.apk
 ```
 
 APK 为 **debug 签名**，仅用于测试；正式分发请用你自己的 keystore 重新签名。
@@ -386,7 +391,6 @@ ABI=x86_64       GOMOBILE_TARGET=android/amd64 ./build-native.sh
 .
 ├── README.md
 ├── build-native.sh                     原生库一键构建（自动识别仓库/本地布局）
-├── dist/                               最终 APK（arm64，debug 签名）
 ├── docs/images/
 │   ├── app-icon.png                    取自 v2rayNG launcher 资源
 │   ├── badges/                         本地 SVG 徽章
